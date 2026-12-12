@@ -1,0 +1,2253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThumbLens — YouTube Thumbnail Tester, CTR Lab & Creator Screenshot Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23121316'/%3E%3Cpolygon points='12,10 22,16 12,22' fill='%23ffffff'/%3E%3Ccircle cx='25' cy='25' r='3.5' fill='%23dc2626'/%3E%3C/svg%3E" />
+  <meta name="description" content="Preview your YouTube thumbnails in real desktop and mobile feeds, run instant A/B squint & safe-zone checks, and create studio screenshots — 100% in your browser." />
+  <meta property="og:title" content="ThumbLens — Test Your YouTube Thumbnails Before You Publish" />
+  <meta property="og:description" content="Real YouTube Dark/Light feed previews, A/B comparison, blur squint tests, safe-zone overlays, and studio screenshot mockups. Zero signup required." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f5f2;
+      --surface: #ffffff;
+      --surface-subtle: #f1efe9;
+      --surface-hover: #ebe8e0;
+      --border: #e4e1d8;
+      --border-strong: #d0ccc0;
+      --ink: #121316;
+      --ink-secondary: #52555e;
+      --ink-muted: #7b7f8a;
+      --brand: #dc2626;
+      --brand-hover: #b91c1c;
+      --brand-soft: #fef2f2;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --shadow-xs: 0 1px 2px rgba(18, 19, 22, 0.05);
+      --shadow-sm: 0 2px 8px rgba(18, 19, 22, 0.06), 0 1px 2px rgba(18, 19, 22, 0.04);
+      --shadow-md: 0 10px 28px rgba(18, 19, 22, 0.09), 0 2px 6px rgba(18, 19, 22, 0.04);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(246, 245, 242, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--ink);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      box-shadow: var(--shadow-xs);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--brand);
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      display: none;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-tabs::-webkit-scrollbar { display: none; }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--ink);
+    }
+
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .pro-btn {
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: #ffffff;
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .pro-btn:hover {
+      background: #272930;
+      transform: translateY(-1px);
+    }
+
+    .pro-btn.unlocked {
+      background: var(--teal);
+      border-color: var(--teal);
+    }
+
+    /* Mobile Sub-Nav */
+    .mobile-tabs-wrap {
+      display: flex;
+      padding: 8px 16px 0;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .mobile-tabs-wrap .nav-tabs {
+      width: 100%;
+    }
+
+    .mobile-tabs-wrap .nav-tab {
+      flex: 1;
+      text-align: center;
+      padding: 8px 8px;
+      font-size: 12.5px;
+    }
+
+    .desktop-tabs {
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .brand-tag { display: inline; }
+      .desktop-tabs { display: flex; }
+      .mobile-tabs-wrap { display: none; }
+      .topbar-inner { padding: 12px 24px; }
+    }
+
+    /* Main Container */
+    .main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 16px 64px;
+    }
+
+    @media (min-width: 768px) {
+      .main { padding: 24px 24px 72px; }
+    }
+
+    .hero-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .hero-strip h1 {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .hero-sub {
+      color: var(--ink-secondary);
+      font-size: 13.5px;
+      margin-top: 4px;
+    }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+    }
+
+    /* Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      .workspace {
+        grid-template-columns: 350px 1fr;
+        gap: 22px;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-pad {
+      padding: 18px;
+    }
+
+    .panel-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .section-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .input, .select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      font-size: 13.5px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus, .select:focus {
+      outline: none;
+      border-color: var(--ink);
+      box-shadow: 0 0 0 3px rgba(18, 19, 22, 0.08);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Upload Dropzone */
+    .upload-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .upload-box {
+      position: relative;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .upload-box:hover {
+      border-color: var(--ink);
+      background: var(--surface-hover);
+    }
+
+    .upload-box.active-slot {
+      border-style: solid;
+      border-color: var(--ink);
+      box-shadow: 0 0 0 2px rgba(18, 19, 22, 0.12);
+    }
+
+    .upload-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .upload-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: rgba(18, 19, 22, 0.85);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      z-index: 2;
+    }
+
+    .upload-change {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(0,0,0,0.12);
+      z-index: 2;
+    }
+
+    .file-input-hidden {
+      display: none;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--ink-muted);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+      border-color: var(--brand-hover);
+    }
+
+    .btn-dark {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+
+    .btn-dark:hover {
+      background: #272930;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 2px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-xs);
+    }
+
+    /* Char Counter */
+    .char-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .char-ok { background: var(--teal-soft); color: var(--teal); }
+    .char-warn { background: var(--amber-soft); color: var(--amber); }
+    .char-bad { background: var(--brand-soft); color: var(--brand); }
+
+    /* YouTube Feed Simulator */
+    .yt-stage {
+      padding: 18px;
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .yt-stage.yt-dark {
+      background: #0f0f0f;
+      color: #f1f1f1;
+    }
+
+    .yt-stage.yt-light {
+      background: #ffffff;
+      color: #0f0f0f;
+    }
+
+    .yt-chrome-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .yt-logo-mock {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.04em;
+    }
+
+    .yt-play-pill {
+      width: 26px;
+      height: 18px;
+      background: #ff0033;
+      border-radius: 5px;
+      display: grid;
+      place-items: center;
+    }
+
+    .yt-play-pill::after {
+      content: "";
+      border-left: 6px solid #fff;
+      border-top: 3.5px solid transparent;
+      border-bottom: 3.5px solid transparent;
+      margin-left: 1px;
+    }
+
+    .yt-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .yt-chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 7px;
+      white-space: nowrap;
+      background: rgba(128, 128, 128, 0.16);
+    }
+
+    .yt-chip.active {
+      background: #f1f1f1;
+      color: #0f0f0f;
+    }
+
+    .yt-light .yt-chip.active {
+      background: #0f0f0f;
+      color: #ffffff;
+    }
+
+    /* Desktop Grid */
+    .yt-feed-desktop {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px 14px;
+    }
+
+    /* Mobile Feed */
+    .yt-feed-mobile {
+      max-width: 375px;
+      margin: 0 auto;
+      border: 1px solid rgba(128, 128, 128, 0.25);
+      border-radius: 22px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Sidebar Feed */
+    .yt-feed-sidebar {
+      max-width: 410px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .yt-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .yt-feed-sidebar .yt-card {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .yt-feed-sidebar .yt-thumb-wrap {
+      width: 168px;
+      flex-shrink: 0;
+    }
+
+    .yt-card.is-yours .yt-thumb-wrap {
+      outline: 2px solid #ef4444;
+      outline-offset: 2px;
+    }
+
+    .yt-yours-tag {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+      letter-spacing: 0.02em;
+      z-index: 4;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+
+    .yt-thumb-wrap {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      border-radius: 11px;
+      overflow: hidden;
+      background: #1e1e1e;
+    }
+
+    .yt-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: filter 0.15s ease;
+    }
+
+    .yt-duration {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      background: rgba(0, 0, 0, 0.84);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      line-height: 1.4;
+      z-index: 3;
+    }
+
+    .yt-safe-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      display: none;
+    }
+
+    .yt-safe-overlay.visible {
+      display: block;
+    }
+
+    .safe-timestamp {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      width: 24%;
+      height: 18%;
+      background: rgba(220, 38, 38, 0.42);
+      border: 1.5px dashed #fecaca;
+      border-radius: 4px;
+      display: grid;
+      place-items: center;
+      font-size: 9px;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    .safe-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 5px;
+      background: #ff0033;
+    }
+
+    .safe-top-icons {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 11%;
+      height: 36%;
+      background: rgba(245, 158, 11, 0.35);
+      border: 1.5px dashed #fde68a;
+      border-radius: 4px;
+    }
+
+    .yt-meta {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .yt-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: #ffffff;
+    }
+
+    .yt-feed-sidebar .yt-avatar {
+      display: none;
+    }
+
+    .yt-title {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .yt-feed-sidebar .yt-title {
+      font-size: 13px;
+    }
+
+    .yt-sub {
+      font-size: 12px;
+      margin-top: 3px;
+      opacity: 0.68;
+      line-height: 1.35;
+    }
+
+    /* CTR Lab View */
+    .ab-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 720px) {
+      .ab-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .ab-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: var(--surface-subtle);
+    }
+
+    .ab-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .score-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .mini-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mini-preview-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mini-preview-box span {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .metric-bars {
+      margin-top: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: 112px 1fr 38px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .metric-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .metric-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--ink);
+      transition: width 0.25s ease;
+    }
+
+    .metric-fill.good { background: var(--teal); }
+    .metric-fill.warn { background: #d97706; }
+
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .slider-group input[type="range"] {
+      accent-color: var(--ink);
+      width: 110px;
+    }
+
+    .toggle-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-check input {
+      accent-color: var(--brand);
+      width: 15px;
+      height: 15px;
+    }
+
+    /* Screenshot Studio */
+    .studio-canvas-wrap {
+      padding: 20px;
+      background: var(--surface-subtle);
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 420px;
+      gap: 14px;
+    }
+
+    #studioCanvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      background: #ffffff;
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .swatch {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .swatch:hover { transform: scale(1.06); }
+    .swatch.active { border-color: var(--ink); box-shadow: 0 0 0 2px #fff inset; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 19, 22, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      max-width: 460px;
+      width: 100%;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 20px 22px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-body {
+      padding: 18px 22px 22px;
+    }
+
+    .close-x {
+      border: none;
+      background: var(--surface-subtle);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      color: var(--ink-secondary);
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin: 8px 0 14px;
+    }
+
+    .price-big {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .perk-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+      margin-bottom: 18px;
+      font-size: 13.5px;
+    }
+
+    .perk-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .perk-check {
+      color: var(--teal);
+      font-weight: 800;
+    }
+
+    .license-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--ink);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      z-index: 120;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+      opacity: 0;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .helper-note {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 6px;
+    }
+
+    .footer {
+      max-width: 1280px;
+      margin: 28px auto 0;
+      padding: 18px 16px 32px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="ThumbLens Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+            <polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none"></polygon>
+          </svg>
+        </span>
+        <span class="brand-name">ThumbLens</span>
+        <span class="brand-tag">Creator CTR Studio</span>
+      </a>
+
+      <nav class="nav-tabs desktop-tabs" aria-label="Main workspace modes">
+        <button class="nav-tab active" data-tab="feed" id="tabBtnFeedDesktop">Feed Preview</button>
+        <button class="nav-tab" data-tab="lab" id="tabBtnLabDesktop">A/B CTR Lab</button>
+        <button class="nav-tab" data-tab="studio" id="tabBtnStudioDesktop">Screenshot Studio</button>
+      </nav>
+
+      <button class="pro-btn" id="openProBtn">
+        <span id="proBtnLabel">Unlock Pro · $19</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="mobile-tabs-wrap">
+    <nav class="nav-tabs" aria-label="Mobile workspace modes">
+      <button class="nav-tab active" data-tab="feed" id="tabBtnFeedMobile">Feed Preview</button>
+      <button class="nav-tab" data-tab="lab" id="tabBtnLabMobile">A/B CTR Lab</button>
+      <button class="nav-tab" data-tab="studio" id="tabBtnStudioMobile">Screenshots</button>
+    </nav>
+  </div>
+
+  <main class="main" id="top">
+    <section class="hero-strip">
+      <div>
+        <h1>Test your thumbnail before YouTube buries it.</h1>
+        <p class="hero-sub">Preview in real Dark/Light feeds, run the 3-second squint &amp; safe-zone test, and export A/B poll cards — 100% private in your browser.</p>
+      </div>
+      <div class="hero-meta">
+        <span class="chip">Zero Uploads to Server</span>
+        <span class="chip">Instant PNG Export</span>
+      </div>
+    </section>
+
+    <!-- VIEW 1: FEED PREVIEW -->
+    <div class="view-section active" id="view-feed">
+      <div class="workspace">
+        <aside class="panel panel-pad">
+          <div class="section-label">
+            <span>Thumbnails (Tap to Upload)</span>
+            <span style="font-weight:600; color:var(--ink-secondary);">16:9</span>
+          </div>
+
+          <div class="upload-grid">
+            <div class="upload-box active-slot" id="slotA" role="button" tabindex="0" aria-label="Upload Thumbnail A">
+              <span class="upload-badge">A · Active</span>
+              <img id="previewImgA" alt="Thumbnail A preview" />
+              <span class="upload-change">Change</span>
+            </div>
+            <div class="upload-box" id="slotB" role="button" tabindex="0" aria-label="Upload Thumbnail B">
+              <span class="upload-badge">B</span>
+              <img id="previewImgB" alt="Thumbnail B preview" />
+              <span class="upload-change">Change</span>
+            </div>
+          </div>
+          <input type="file" accept="image/*" id="fileInputA" class="file-input-hidden" />
+          <input type="file" accept="image/*" id="fileInputB" class="file-input-hidden" />
+
+          <div class="field" style="display:flex; gap:8px;">
+            <button class="btn btn-sm btn-full" id="selectSlotABtn">Show A in Feed</button>
+            <button class="btn btn-sm btn-full" id="selectSlotBBtn">Show B in Feed</button>
+          </div>
+
+          <div class="field">
+            <label class="section-label" for="videoTitleInput">
+              <span>Video Title</span>
+              <span class="char-pill char-ok" id="titleCharPill">48 chars · Safe</span>
+            </label>
+            <input class="input" id="videoTitleInput" type="text" maxlength="100" value="I Built a $4,200/mo Micro-SaaS in One Weekend (Full Breakdown)" />
+          </div>
+
+          <div class="row-2 field">
+            <div>
+              <label class="section-label" for="channelNameInput">Channel</label>
+              <input class="input" id="channelNameInput" type="text" value="Alex Builds" />
+            </div>
+            <div>
+              <label class="section-label" for="durationInput">Duration</label>
+              <input class="input" id="durationInput" type="text" value="14:28" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="section-label" for="viewsMetaInput">Views &amp; Age</label>
+            <input class="input" id="viewsMetaInput" type="text" value="24K views · 3 hours ago" />
+          </div>
+
+          <div class="field" style="display:flex; flex-direction:column; gap:8px; padding-top:6px; border-top:1px solid var(--border);">
+            <button class="btn btn-dark btn-full" id="shuffleFeedBtn">Shuffle Position in Feed</button>
+            <button class="btn btn-full" id="goToLabBtn">Compare A vs B in CTR Lab →</button>
+          </div>
+        </aside>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div class="segmented" role="group" aria-label="Device layout">
+              <button class="seg-btn active" data-layout="desktop" id="layoutDesktopBtn">Desktop Home</button>
+              <button class="seg-btn" data-layout="mobile" id="layoutMobileBtn">Mobile Feed</button>
+              <button class="seg-btn" data-layout="sidebar" id="layoutSidebarBtn">Sidebar</button>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <label class="toggle-check">
+                <input type="checkbox" id="feedSafeZoneToggle" />
+                <span>Safe Zones</span>
+              </label>
+              <div class="segmented" role="group" aria-label="YouTube theme">
+                <button class="seg-btn active" data-yttheme="dark" id="ytDarkBtn">Dark</button>
+                <button class="seg-btn" data-yttheme="light" id="ytLightBtn">Light</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="yt-stage yt-dark" id="ytStage">
+            <div class="yt-chrome-bar">
+              <div class="yt-logo-mock">
+                <span class="yt-play-pill" aria-hidden="true"></span>
+                <span>YouTube</span>
+              </div>
+              <div class="yt-chips" aria-hidden="true">
+                <span class="yt-chip active">All</span>
+                <span class="yt-chip">Indie Hackers</span>
+                <span class="yt-chip">AI Tools</span>
+                <span class="yt-chip">Design</span>
+                <span class="yt-chip">Recently uploaded</span>
+              </div>
+            </div>
+
+            <div class="yt-feed-desktop" id="ytFeedContainer"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- VIEW 2: A/B CTR LAB -->
+    <div class="view-section" id="view-lab">
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">A/B Thumbnail CTR Lab</div>
+            <div class="helper-note" style="margin-top:2px;">Real pixel luminance contrast, saturation pop, squint blur simulation &amp; poll card export.</div>
+          </div>
+          <button class="btn btn-primary" id="exportPollBtn">Export A/B Poll Card (PNG)</button>
+        </div>
+
+        <div class="control-bar">
+          <label class="slider-group">
+            <span>Squint Blur: <strong id="blurValLabel">0px</strong></span>
+            <input type="range" id="squintBlurSlider" min="0" max="10" step="1" value="0" />
+          </label>
+
+          <label class="toggle-check">
+            <input type="checkbox" id="labSafeZoneToggle" checked />
+            <span>YouTube Safe-Zone Overlay</span>
+          </label>
+
+          <label class="toggle-check">
+            <input type="checkbox" id="labGrayscaleToggle" />
+            <span>Grayscale Value Check</span>
+          </label>
+        </div>
+
+        <div class="panel-pad">
+          <div class="ab-grid">
+            <div class="ab-card">
+              <div class="ab-head">
+                <strong>Variation A</strong>
+                <span class="score-badge" id="scoreBadgeA">CTR Pop: --</span>
+              </div>
+              <div class="yt-thumb-wrap" id="labThumbWrapA">
+                <img id="labImgA" alt="Variation A" />
+                <span class="yt-duration" id="labDurA">14:28</span>
+                <div class="yt-safe-overlay visible" id="labSafeA">
+                  <div class="safe-top-icons"></div>
+                  <div class="safe-timestamp">TIME</div>
+                  <div class="safe-progress"></div>
+                </div>
+              </div>
+              <div class="mini-row">
+                <div class="mini-preview-box">
+                  <span>Mobile (160px)</span>
+                  <div class="yt-thumb-wrap" style="width:160px; border-radius:7px;">
+                    <img id="miniImgA1" alt="Mobile size A" />
+                  </div>
+                </div>
+                <div class="mini-preview-box">
+                  <span>Sidebar (112px)</span>
+                  <div class="yt-thumb-wrap" style="width:112px; border-radius:6px;">
+                    <img id="miniImgA2" alt="Sidebar size A" />
+                  </div>
+                </div>
+              </div>
+              <div class="metric-bars" id="metricsA"></div>
+            </div>
+
+            <div class="ab-card">
+              <div class="ab-head">
+                <strong>Variation B</strong>
+                <span class="score-badge" id="scoreBadgeB">CTR Pop: --</span>
+              </div>
+              <div class="yt-thumb-wrap" id="labThumbWrapB">
+                <img id="labImgB" alt="Variation B" />
+                <span class="yt-duration" id="labDurB">14:28</span>
+                <div class="yt-safe-overlay visible" id="labSafeB">
+                  <div class="safe-top-icons"></div>
+                  <div class="safe-timestamp">TIME</div>
+                  <div class="safe-progress"></div>
+                </div>
+              </div>
+              <div class="mini-row">
+                <div class="mini-preview-box">
+                  <span>Mobile (160px)</span>
+                  <div class="yt-thumb-wrap" style="width:160px; border-radius:7px;">
+                    <img id="miniImgB1" alt="Mobile size B" />
+                  </div>
+                </div>
+                <div class="mini-preview-box">
+                  <span>Sidebar (112px)</span>
+                  <div class="yt-thumb-wrap" style="width:112px; border-radius:6px;">
+                    <img id="miniImgB2" alt="Sidebar size B" />
+                  </div>
+                </div>
+              </div>
+              <div class="metric-bars" id="metricsB"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 3: SCREENSHOT STUDIO -->
+    <div class="view-section" id="view-studio">
+      <div class="workspace">
+        <aside class="panel panel-pad">
+          <div class="field">
+            <div class="section-label"><span>Source Screenshot</span></div>
+            <button class="btn btn-dark btn-full" id="uploadStudioBtn">Upload Screenshot Image</button>
+            <input type="file" accept="image/*" id="studioFileInput" class="file-input-hidden" />
+            <p class="helper-note">Great for X, Threads, Reddit &amp; Product Hunt launches.</p>
+          </div>
+
+          <div class="field">
+            <div class="section-label"><span>Backdrop Palette</span></div>
+            <div class="swatch-grid" id="studioSwatches"></div>
+          </div>
+
+          <div class="field">
+            <label class="section-label" for="studioAspectSelect">Aspect Ratio</label>
+            <select class="select" id="studioAspectSelect">
+              <option value="16:9">16:9 · X / YouTube Community (1600×900)</option>
+              <option value="4:3">4:3 · Product Hunt Gallery (1600×1200)</option>
+              <option value="1:1">1:1 · Square Social Card (1200×1200)</option>
+              <option value="4:5">4:5 · Threads / Instagram Portrait (1200×1500)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="section-label" for="studioFrameSelect">Window Frame</label>
+            <select class="select" id="studioFrameSelect">
+              <option value="macos-light">macOS Window (Light)</option>
+              <option value="macos-dark">macOS Window (Dark)</option>
+              <option value="minimal">Clean Shadow Only</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="section-label" for="studioPaddingRange">
+              <span>Padding</span>
+              <span id="studioPaddingVal">72px</span>
+            </label>
+            <input type="range" id="studioPaddingRange" min="24" max="140" value="72" style="width:100%; accent-color:var(--ink);" />
+          </div>
+
+          <div class="field">
+            <label class="section-label" for="studioRadiusRange">
+              <span>Corner Radius</span>
+              <span id="studioRadiusVal">16px</span>
+            </label>
+            <input type="range" id="studioRadiusRange" min="0" max="32" value="16" style="width:100%; accent-color:var(--ink);" />
+          </div>
+
+          <div class="field">
+            <label class="section-label" for="studioCaptionInput">Optional Bottom Caption</label>
+            <input class="input" id="studioCaptionInput" type="text" placeholder="e.g. Shipped v1.0 in 48 hours" value="" />
+          </div>
+
+          <button class="btn btn-primary btn-full" id="downloadStudioBtn">Download Studio PNG</button>
+        </aside>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Live Studio Canvas</div>
+            <span class="chip" id="studioResBadge">1600 × 900 PNG</span>
+          </div>
+          <div class="studio-canvas-wrap">
+            <canvas id="studioCanvas" width="1600" height="900"></canvas>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span><strong>ThumbLens</strong> · Built for YouTubers, Indie Hackers &amp; Creators.</span>
+    <span>100% Local Browser Processing · No images ever leave your device.</span>
+  </footer>
+
+  <!-- PRO UPGRADE MODAL -->
+  <div class="modal-backdrop" id="proModal" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 id="proModalTitle" style="font-family:var(--font-display); font-size:19px; font-weight:800; letter-spacing:-0.02em;">ThumbLens Pro — Lifetime</h2>
+          <p style="font-size:13px; color:var(--ink-secondary); margin-top:2px;">Pay once. Keep forever. Zero subscriptions.</p>
+        </div>
+        <button class="close-x" id="closeProBtn" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="price-row">
+          <span class="price-big">$19</span>
+          <span style="font-size:13px; color:var(--ink-muted); text-decoration:line-through;">$39</span>
+          <span class="chip" style="background:var(--brand-soft); color:var(--brand); border-color:#fecaca;">Launch Offer</span>
+        </div>
+
+        <ul class="perk-list">
+          <li><span class="perk-check">✓</span><span><strong>Zero Watermark Exports</strong> on A/B Poll Cards &amp; Studio Screenshots</span></li>
+          <li><span class="perk-check">✓</span><span><strong>Ultra-Sharp 2x / 4K PNG</strong> rendering for YouTube Community, X &amp; Product Hunt</span></li>
+          <li><span class="perk-check">✓</span><span><strong>Custom Channel Watermark</strong> &amp; Brand Palette Presets</span></li>
+          <li><span class="perk-check">✓</span><span><strong>Lifetime Updates</strong> — all future CTR tools included</span></li>
+        </ul>
+
+        <a class="btn btn-primary btn-full" id="gumroadCheckoutLink" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none; padding:11px;">
+          Get Lifetime Pro License ($19) →
+        </a>
+
+        <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+          <div class="section-label" style="margin-bottom:6px;">Already have a license key?</div>
+          <div class="license-row">
+            <input class="input" id="licenseKeyInput" type="text" placeholder="Enter key (e.g. THUMBLENS-PRO-...)" />
+            <button class="btn btn-dark" id="activateLicenseBtn">Activate</button>
+          </div>
+          <p class="helper-note" id="licenseMsg">Instant browser activation via Gumroad license key.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION — Paste your Gumroad product checkout URL right here!
+    // =========================================================================
+    const CONFIG = {
+      GUMROAD_CHECKOUT_URL: "https://undodisse.gumroad.com/l/thumblens-pro",
+      VALID_KEYS: ["THUMBLENS-PRO-94K7M2X"]
+    };
+
+    // State
+    const state = {
+      activeTab: "feed",
+      activeSlot: "A",
+      feedLayout: "desktop",
+      ytTheme: "dark",
+      feedSafeZone: false,
+      userPositionIndex: 1,
+      isPro: localStorage.getItem("thumblens_pro") === "1",
+      imgA: "",
+      imgB: "",
+      studioImg: null,
+      studioBackdropIdx: 0,
+      studioAspect: "16:9",
+      studioFrame: "macos-light",
+      studioPadding: 72,
+      studioRadius: 16,
+      studioCaption: ""
+    };
+
+    const BACKDROPS = [
+      { name: "Warm Sand", colors: ["#f5e6d3", "#e8cdb2"] },
+      { name: "Terracotta", colors: ["#fb923c", "#e11d48"] },
+      { name: "Ocean Slate", colors: ["#0f172a", "#1e3a5f"] },
+      { name: "Mint Studio", colors: ["#ccfbf1", "#5eead4"] },
+      { name: "Obsidian", colors: ["#18181b", "#27272a"] },
+      { name: "Cobalt Sky", colors: ["#1d4ed8", "#0ea5e9"] }
+    ];
+
+    // Helper: Generate sharp custom canvas artwork so zero broken placeholders ever appear
+    function createDemoThumbnail({ bg1, bg2, accent, kicker, bigLine1, bigLine2, badge }) {
+      const c = document.createElement("canvas");
+      c.width = 1280;
+      c.height = 720;
+      const ctx = c.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, 1280, 720);
+      grad.addColorStop(0, bg1);
+      grad.addColorStop(1, bg2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1280, 720);
+
+      // Bold geometric studio lighting circle
+      ctx.save();
+      ctx.globalAlpha = 0.22;
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.arc(1040, 200, 320, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Right visual card mockup
+      ctx.save();
+      ctx.translate(760, 130);
+      ctx.rotate(0.04);
+      ctx.fillStyle = "#ffffff";
+      roundRectPath(ctx, 0, 0, 440, 460, 28);
+      ctx.fill();
+      ctx.fillStyle = "#111315";
+      ctx.font = "800 32px Inter, sans-serif";
+      ctx.fillText("MONTHLY REVENUE", 34, 68);
+      ctx.fillStyle = accent;
+      ctx.font = "900 76px Inter, sans-serif";
+      ctx.fillText(badge, 34, 154);
+
+      // Mini bar chart inside card
+      const bars = [90, 135, 118, 175, 225, 250];
+      bars.forEach((h, i) => {
+        ctx.fillStyle = i === bars.length - 1 ? accent : "#e5e7eb";
+        roundRectPath(ctx, 36 + i * 62, 420 - h, 42, h, 10);
+        ctx.fill();
+      });
+      ctx.restore();
+
+      // Kicker pill
+      ctx.fillStyle = accent;
+      roundRectPath(ctx, 72, 116, 260, 52, 12);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 28px Inter, sans-serif";
+      ctx.fillText(kicker, 96, 152);
+
+      // Headline
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 88px Inter, sans-serif";
+      ctx.fillText(bigLine1, 70, 326);
+      ctx.fillStyle = "#fef08a";
+      ctx.fillText(bigLine2, 70, 442);
+
+      // Sub strip
+      ctx.fillStyle = "rgba(255,255,255,0.86)";
+      ctx.font = "700 34px Inter, sans-serif";
+      ctx.fillText("No Ads · Zero Team · Full Proof", 72, 558);
+
+      return c.toDataURL("image/png");
+    }
+
+    function createCompetitorThumb(cfg) {
+      const c = document.createElement("canvas");
+      c.width = 640;
+      c.height = 360;
+      const ctx = c.getContext("2d");
+      const g = ctx.createLinearGradient(0, 0, 640, 360);
+      g.addColorStop(0, cfg.c1);
+      g.addColorStop(1, cfg.c2);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 640, 360);
+
+      ctx.fillStyle = "rgba(255,255,255,0.12)";
+      ctx.beginPath();
+      ctx.arc(520, 290, 160, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = cfg.tagBg;
+      roundRectPath(ctx, 34, 42, 165, 34, 8);
+      ctx.fill();
+      ctx.fillStyle = cfg.tagFg;
+      ctx.font = "800 17px Inter, sans-serif";
+      ctx.fillText(cfg.tag, 48, 65);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 54px Inter, sans-serif";
+      ctx.fillText(cfg.l1, 34, 170);
+      ctx.fillStyle = cfg.hi;
+      ctx.fillText(cfg.l2, 34, 238);
+
+      ctx.fillStyle = "rgba(255,255,255,0.75)";
+      ctx.font = "600 20px Inter, sans-serif";
+      ctx.fillText(cfg.sub, 34, 305);
+      return c.toDataURL("image/png");
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
+    const COMPETITORS = [
+      {
+        title: "Why 90% of Solo SaaS Apps Fail Before $1K MRR (Data from 400 Launches)",
+        channel: "Indie Metrics",
+        meta: "142K views · 5 days ago",
+        duration: "18:42",
+        avatar: "IM",
+        avatarBg: "#0f766e",
+        img: createCompetitorThumb({ c1: "#111827", c2: "#1f2937", tag: "CASE STUDY", tagBg: "#ef4444", tagFg: "#fff", l1: "90% FAIL", l2: "HERE'S WHY", hi: "#fca5a5", sub: "400 real launches analyzed" })
+      },
+      {
+        title: "Stop Designing Boring Thumbnails — The 3-Second Rule Explained",
+        channel: "FrameCraft Studio",
+        meta: "310K views · 2 weeks ago",
+        duration: "11:05",
+        avatar: "FC",
+        avatarBg: "#ea580c",
+        img: createCompetitorThumb({ c1: "#431407", c2: "#9a3412", tag: "CTR GUIDE", tagBg: "#fde047", tagFg: "#111", l1: "3-SECOND", l2: "CLICK RULE", hi: "#fde047", sub: "Double your browse CTR" })
+      },
+      {
+        title: "I Tried 7 AI Coding Tools For 30 Days — Honest Cost & Speed Test",
+        channel: "DevBench",
+        meta: "89K views · 1 day ago",
+        duration: "22:19",
+        avatar: "DB",
+        avatarBg: "#2563eb",
+        img: createCompetitorThumb({ c1: "#0f172a", c2: "#1e3a8a", tag: "BENCHMARK", tagBg: "#38bdf8", tagFg: "#0f172a", l1: "7 AI TOOLS", l2: "RANKED", hi: "#7dd3fc", sub: "Real production tests" })
+      },
+      {
+        title: "Minimal Desk Setup Tour 2026 — Quiet, Clean & Zero Clutter",
+        channel: "MonoSpace",
+        meta: "520K views · 1 month ago",
+        duration: "12:50",
+        avatar: "MS",
+        avatarBg: "#3f3f46",
+        img: createCompetitorThumb({ c1: "#27272a", c2: "#52525b", tag: "SETUP 2026", tagBg: "#ffffff", tagFg: "#111", l1: "ULTRA CLEAN", l2: "DESK TOUR", hi: "#d4d4d8", sub: "Under $1,500 full gear" })
+      },
+      {
+        title: "How One Simple Utility Site Makes $14,000 Every Month With Zero Ads",
+        channel: "Bootstrapped TV",
+        meta: "64K views · 19 hours ago",
+        duration: "15:11",
+        avatar: "BT",
+        avatarBg: "#15803d",
+        img: createCompetitorThumb({ c1: "#052e16", c2: "#166534", tag: "SEO GROWTH", tagBg: "#4ade80", tagFg: "#052e16", l1: "$14K / MO", l2: "ONE TOOL", hi: "#86efac", sub: "100% organic traffic" })
+      }
+    ];
+
+    // Toast notification
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    // Initialize Demo Thumbnails
+    function initDefaults() {
+      state.imgA = createDemoThumbnail({
+        bg1: "#0f172a",
+        bg2: "#1e293b",
+        accent: "#ef4444",
+        kicker: "48-HOUR BUILD",
+        bigLine1: "$4,200/MO",
+        bigLine2: "IN 1 WEEKEND",
+        badge: "$4,200"
+      });
+
+      state.imgB = createDemoThumbnail({
+        bg1: "#064e3b",
+        bg2: "#0f172a",
+        accent: "#10b981",
+        kicker: "REAL NUMBERS",
+        bigLine1: "ZERO TO",
+        bigLine2: "$4.2K MRR",
+        badge: "+312%"
+      });
+
+      document.getElementById("gumroadCheckoutLink").href = CONFIG.GUMROAD_CHECKOUT_URL;
+      updateProUI();
+      syncAllThumbImages();
+      renderFeed();
+      analyzeThumb("A");
+      analyzeThumb("B");
+
+      // Load default studio image from imgA
+      const img = new Image();
+      img.onload = () => {
+        state.studioImg = img;
+        renderStudioCanvas();
+      };
+      img.src = state.imgA;
+    }
+
+    function syncAllThumbImages() {
+      document.getElementById("previewImgA").src = state.imgA;
+      document.getElementById("previewImgB").src = state.imgB;
+      document.getElementById("labImgA").src = state.imgA;
+      document.getElementById("labImgB").src = state.imgB;
+      document.getElementById("miniImgA1").src = state.imgA;
+      document.getElementById("miniImgA2").src = state.imgA;
+      document.getElementById("miniImgB1").src = state.imgB;
+      document.getElementById("miniImgB2").src = state.imgB;
+
+      document.getElementById("slotA").classList.toggle("active-slot", state.activeSlot === "A");
+      document.getElementById("slotB").classList.toggle("active-slot", state.activeSlot === "B");
+      document.querySelector("#slotA .upload-badge").textContent = state.activeSlot === "A" ? "A · Active" : "A";
+      document.querySelector("#slotB .upload-badge").textContent = state.activeSlot === "B" ? "B · Active" : "B";
+    }
+
+    function updateTitleCounter() {
+      const len = document.getElementById("videoTitleInput").value.trim().length;
+      const pill = document.getElementById("titleCharPill");
+      if (len <= 55) {
+        pill.className = "char-pill char-ok";
+        pill.textContent = `${len} chars · Full Mobile Fit`;
+      } else if (len <= 68) {
+        pill.className = "char-pill char-warn";
+        pill.textContent = `${len} chars · Mobile Cutoff`;
+      } else {
+        pill.className = "char-pill char-bad";
+        pill.textContent = `${len} chars · Truncated`;
+      }
+    }
+
+    function renderFeed() {
+      updateTitleCounter();
+      const container = document.getElementById("ytFeedContainer");
+      const stage = document.getElementById("ytStage");
+      stage.className = `yt-stage yt-${state.ytTheme}`;
+      container.className = `yt-feed-${state.feedLayout}`;
+
+      const title = document.getElementById("videoTitleInput").value.trim() || "Untitled Video";
+      const channel = document.getElementById("channelNameInput").value.trim() || "Your Channel";
+      const duration = document.getElementById("durationInput").value.trim() || "10:00";
+      const meta = document.getElementById("viewsMetaInput").value.trim() || "12K views · 1 hour ago";
+      const initials = channel.split(/\s+/).map(w => w[0] || "").join("").slice(0, 2).toUpperCase() || "YC";
+
+      document.getElementById("labDurA").textContent = duration;
+      document.getElementById("labDurB").textContent = duration;
+
+      const userCard = {
+        isYours: true,
+        title,
+        channel,
+        meta,
+        duration,
+        avatar: initials,
+        avatarBg: "#dc2626",
+        img: state.activeSlot === "A" ? state.imgA : state.imgB
+      };
+
+      const list = [...COMPETITORS];
+      const idx = Math.min(state.userPositionIndex, list.length);
+      list.splice(idx, 0, userCard);
+
+      container.innerHTML = "";
+      list.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "yt-card" + (item.isYours ? " is-yours" : "");
+
+        const thumbWrap = document.createElement("div");
+        thumbWrap.className = "yt-thumb-wrap";
+
+        if (item.isYours) {
+          const tag = document.createElement("span");
+          tag.className = "yt-yours-tag";
+          tag.textContent = `YOURS (${state.activeSlot})`;
+          thumbWrap.appendChild(tag);
+        }
+
+        const img = document.createElement("img");
+        img.src = item.img;
+        img.alt = item.title;
+        thumbWrap.appendChild(img);
+
+        const dur = document.createElement("span");
+        dur.className = "yt-duration";
+        dur.textContent = item.duration;
+        thumbWrap.appendChild(dur);
+
+        if (item.isYours && state.feedSafeZone) {
+          const ov = document.createElement("div");
+          ov.className = "yt-safe-overlay visible";
+          ov.innerHTML = `<div class="safe-top-icons"></div><div class="safe-timestamp">TIME</div><div class="safe-progress"></div>`;
+          thumbWrap.appendChild(ov);
+        }
+
+        const metaDiv = document.createElement("div");
+        metaDiv.className = "yt-meta";
+
+        const av = document.createElement("div");
+        av.className = "yt-avatar";
+        av.style.background = item.avatarBg;
+        av.textContent = item.avatar;
+
+        const textWrap = document.createElement("div");
+        textWrap.style.minWidth = "0";
+        const h3 = document.createElement("div");
+        h3.className = "yt-title";
+        h3.textContent = item.title;
+        const sub = document.createElement("div");
+        sub.className = "yt-sub";
+        sub.textContent = `${item.channel} · ${item.meta}`;
+
+        textWrap.appendChild(h3);
+        textWrap.appendChild(sub);
+        metaDiv.appendChild(av);
+        metaDiv.appendChild(textWrap);
+
+        card.appendChild(thumbWrap);
+        card.appendChild(metaDiv);
+        container.appendChild(card);
+      });
+    }
+
+    // Real pixel-level luminance contrast, saturation & corner safety analyzer
+    function analyzeThumb(slot) {
+      const src = slot === "A" ? state.imgA : state.imgB;
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = 160;
+        c.height = 90;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, 160, 90);
+        const data = ctx.getImageData(0, 0, 160, 90).data;
+
+        let lumSum = 0;
+        let lumSqSum = 0;
+        let satSum = 0;
+        let cornerBusy = 0;
+        let cornerCount = 0;
+        const total = 160 * 90;
+
+        for (let y = 0; y < 90; y++) {
+          for (let x = 0; x < 160; x++) {
+            const idx = (y * 160 + x) * 4;
+            const r = data[idx] / 255;
+            const g = data[idx + 1] / 255;
+            const b = data[idx + 2] / 255;
+            const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            lumSum += lum;
+            lumSqSum += lum * lum;
+            const max = Math.max(r, g, b);
+            const min = Math.min(r, g, b);
+            const sat = max === 0 ? 0 : (max - min) / max;
+            satSum += sat;
+
+            // Check bottom-right timestamp danger corner
+            if (x > 120 && y > 70) {
+              cornerCount++;
+              if (lum > 0.72) cornerBusy++;
+            }
+          }
+        }
+
+        const meanLum = lumSum / total;
+        const stdLum = Math.sqrt(Math.max(0, lumSqSum / total - meanLum * meanLum));
+        const contrastScore = Math.min(99, Math.round(stdLum * 260));
+        const colorPopScore = Math.min(99, Math.round((satSum / total) * 145));
+        const cornerSafeScore = Math.max(25, Math.min(99, Math.round(100 - (cornerBusy / Math.max(1, cornerCount)) * 90)));
+        const overall = Math.round(contrastScore * 0.45 + colorPopScore * 0.35 + cornerSafeScore * 0.20);
+
+        document.getElementById(`scoreBadge${slot}`).textContent = `CTR Pop: ${overall}/100`;
+        const metricsEl = document.getElementById(`metrics${slot}`);
+        metricsEl.innerHTML = [
+          { label: "Visual Contrast", val: contrastScore },
+          { label: "Color Vibrancy", val: colorPopScore },
+          { label: "Corner Safety", val: cornerSafeScore }
+        ].map(m => `
+          <div class="metric-row">
+            <span style="color:var(--ink-secondary); font-weight:600;">${m.label}</span>
+            <div class="metric-track"><div class="metric-fill ${m.val >= 70 ? 'good' : 'warn'}" style="width:${m.val}%"></div></div>
+            <strong style="text-align:right;">${m.val}</strong>
+          </div>
+        `).join("");
+      };
+      img.src = src;
+    }
+
+    // Apply Squint Blur + Grayscale filters in CTR Lab
+    function updateLabFilters() {
+      const blur = document.getElementById("squintBlurSlider").value;
+      const gray = document.getElementById("labGrayscaleToggle").checked;
+      document.getElementById("blurValLabel").textContent = `${blur}px`;
+
+      const filterStr = `blur(${blur}px)` + (gray ? " grayscale(100%)" : "");
+      ["labImgA", "labImgB", "miniImgA1", "miniImgA2", "miniImgB1", "miniImgB2"].forEach(id => {
+        document.getElementById(id).style.filter = filterStr;
+      });
+    }
+
+    // Export Shareable A/B Poll Card PNG
+    function exportABPollCard() {
+      const c = document.createElement("canvas");
+      const scale = state.isPro ? 1.5 : 1;
+      c.width = 1600 * scale;
+      c.height = 900 * scale;
+      const ctx = c.getContext("2d");
+      ctx.scale(scale, scale);
+
+      // Clean dark editorial canvas
+      ctx.fillStyle = "#111315";
+      ctx.fillRect(0, 0, 1600, 900);
+
+      // Header
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 44px Inter, sans-serif";
+      ctx.fillText("Which thumbnail would you click?", 70, 102);
+
+      const title = document.getElementById("videoTitleInput").value.trim();
+      ctx.fillStyle = "#9ca3af";
+      ctx.font = "500 24px Inter, sans-serif";
+      ctx.fillText(`Title: "${title.slice(0, 74)}${title.length > 74 ? "..." : ""}"`, 70, 148);
+
+      const imgA = new Image();
+      const imgB = new Image();
+      let loaded = 0;
+
+      function drawPair() {
+        const cardW = 700;
+        const cardH = 394;
+        const y = 215;
+
+        [
+          { img: imgA, x: 70, label: "OPTION A", color: "#dc2626" },
+          { img: imgB, x: 830, label: "OPTION B", color: "#0f766e" }
+        ].forEach(item => {
+          ctx.save();
+          roundRectPath(ctx, item.x, y, cardW, cardH, 20);
+          ctx.clip();
+          ctx.drawImage(item.img, item.x, y, cardW, cardH);
+          ctx.restore();
+
+          // Option pill
+          ctx.fillStyle = item.color;
+          roundRectPath(ctx, item.x, y + cardH + 26, 170, 48, 12);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "800 24px Inter, sans-serif";
+          ctx.fillText(item.label, item.x + 28, y + cardH + 58);
+
+          ctx.fillStyle = "#d1d5db";
+          ctx.font = "600 22px Inter, sans-serif";
+          ctx.fillText("Reply A or B below ↓", item.x + 190, y + cardH + 58);
+        });
+
+        if (!state.isPro) {
+          ctx.fillStyle = "rgba(255,255,255,0.45)";
+          ctx.font = "600 20px Inter, sans-serif";
+          ctx.fillText("Created with ThumbLens · Unlock Pro to remove watermark", 70, 845);
+        }
+
+        const link = document.createElement("a");
+        link.download = `thumblens-ab-poll${state.isPro ? "-4k" : ""}.png`;
+        link.href = c.toDataURL("image/png");
+        link.click();
+        showToast(state.isPro ? "Exported 4K Clean A/B Poll Card!" : "Exported A/B Poll Card PNG!");
+      }
+
+      imgA.onload = () => { loaded++; if (loaded === 2) drawPair(); };
+      imgB.onload = () => { loaded++; if (loaded === 2) drawPair(); };
+      imgA.src = state.imgA;
+      imgB.src = state.imgB;
+    }
+
+    // Screenshot Studio Renderer
+    function getStudioDims() {
+      const map = {
+        "16:9": [1600, 900],
+        "4:3": [1600, 1200],
+        "1:1": [1200, 1200],
+        "4:5": [1200, 1500]
+      };
+      return map[state.studioAspect] || [1600, 900];
+    }
+
+    function renderStudioCanvas() {
+      const canvas = document.getElementById("studioCanvas");
+      const [w, h] = getStudioDims();
+      canvas.width = w;
+      canvas.height = h;
+      document.getElementById("studioResBadge").textContent = `${w} × ${h} PNG`;
+
+      const ctx = canvas.getContext("2d");
+      const pal = BACKDROPS[state.studioBackdropIdx];
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, pal.colors[0]);
+      grad.addColorStop(1, pal.colors[1]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      if (!state.studioImg) return;
+
+      const pad = Number(state.studioPadding);
+      const captionSpace = state.studioCaption.trim() ? 66 : 0;
+      const barH = state.studioFrame === "minimal" ? 0 : 42;
+      const availW = w - pad * 2;
+      const availH = h - pad * 2 - captionSpace - barH;
+
+      const imgRatio = state.studioImg.width / state.studioImg.height;
+      let drawW = availW;
+      let drawH = drawW / imgRatio;
+      if (drawH > availH) {
+        drawH = availH;
+        drawW = drawH * imgRatio;
+      }
+
+      const boxW = drawW;
+      const boxH = drawH + barH;
+      const x = (w - boxW) / 2;
+      const y = (h - captionSpace - boxH) / 2;
+      const rad = Number(state.studioRadius);
+
+      // Realistic ambient shadow
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.28)";
+      ctx.shadowBlur = 55;
+      ctx.shadowOffsetY = 24;
+      ctx.fillStyle = state.studioFrame === "macos-dark" ? "#1f2937" : "#ffffff";
+      roundRectPath(ctx, x, y, boxW, boxH, rad);
+      ctx.fill();
+      ctx.restore();
+
+      // Clipped window contents
+      ctx.save();
+      roundRectPath(ctx, x, y, boxW, boxH, rad);
+      ctx.clip();
+
+      if (barH > 0) {
+        ctx.fillStyle = state.studioFrame === "macos-dark" ? "#1c1e22" : "#f3f4f6";
+        ctx.fillRect(x, y, boxW, barH);
+        const dots = ["#ef4444", "#f59e0b", "#22c55e"];
+        dots.forEach((col, i) => {
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(x + 22 + i * 20, y + barH / 2, 6, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      ctx.drawImage(state.studioImg, x, y + barH, drawW, drawH);
+      ctx.restore();
+
+      if (state.studioCaption.trim()) {
+        ctx.fillStyle = state.studioBackdropIdx === 0 || state.studioBackdropIdx === 3 ? "#111315" : "#ffffff";
+        ctx.font = "700 30px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(state.studioCaption.trim(), w / 2, h - 34);
+        ctx.textAlign = "left";
+      }
+
+      if (!state.isPro) {
+        ctx.fillStyle = state.studioBackdropIdx === 0 || state.studioBackdropIdx === 3 ? "rgba(18,19,22,0.45)" : "rgba(255,255,255,0.55)";
+        ctx.font = "600 18px Inter, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText("ThumbLens", w - 26, h - 22);
+        ctx.textAlign = "left";
+      }
+    }
+
+    function updateProUI() {
+      const btn = document.getElementById("openProBtn");
+      const label = document.getElementById("proBtnLabel");
+      if (state.isPro) {
+        btn.classList.add("unlocked");
+        label.textContent = "Pro Active ✓";
+      } else {
+        btn.classList.remove("unlocked");
+        label.textContent = "Unlock Pro · $19";
+      }
+    }
+
+    // Event Wiring
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".view-section").forEach(sec => sec.classList.toggle("active", sec.id === `view-${tab}`));
+      if (tab === "studio") renderStudioCanvas();
+    }
+
+    document.querySelectorAll(".nav-tab").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function handleThumbUpload(slot, file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (slot === "A") state.imgA = e.target.result;
+        else state.imgB = e.target.result;
+        state.activeSlot = slot;
+        syncAllThumbImages();
+        renderFeed();
+        analyzeThumb(slot);
+        showToast(`Loaded Thumbnail ${slot}`);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById("slotA").addEventListener("click", () => document.getElementById("fileInputA").click());
+    document.getElementById("slotB").addEventListener("click", () => document.getElementById("fileInputB").click());
+    document.getElementById("fileInputA").addEventListener("change", e => handleThumbUpload("A", e.target.files[0]));
+    document.getElementById("fileInputB").addEventListener("change", e => handleThumbUpload("B", e.target.files[0]));
+
+    document.getElementById("selectSlotABtn").addEventListener("click", () => { state.activeSlot = "A"; syncAllThumbImages(); renderFeed(); });
+    document.getElementById("selectSlotBBtn").addEventListener("click", () => { state.activeSlot = "B"; syncAllThumbImages(); renderFeed(); });
+
+    ["videoTitleInput", "channelNameInput", "durationInput", "viewsMetaInput"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderFeed);
+    });
+
+    document.getElementById("shuffleFeedBtn").addEventListener("click", () => {
+      state.userPositionIndex = (state.userPositionIndex + 1) % (COMPETITORS.length + 1);
+      renderFeed();
+      showToast(`Moved to Feed Slot #${state.userPositionIndex + 1}`);
+    });
+
+    document.getElementById("goToLabBtn").addEventListener("click", () => switchTab("lab"));
+
+    document.querySelectorAll("[data-layout]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.feedLayout = btn.dataset.layout;
+        document.querySelectorAll("[data-layout]").forEach(b => b.classList.toggle("active", b === btn));
+        renderFeed();
+      });
+    });
+
+    document.querySelectorAll("[data-yttheme]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.ytTheme = btn.dataset.yttheme;
+        document.querySelectorAll("[data-yttheme]").forEach(b => b.classList.toggle("active", b === btn));
+        renderFeed();
+      });
+    });
+
+    document.getElementById("feedSafeZoneToggle").addEventListener("change", e => {
+      state.feedSafeZone = e.target.checked;
+      renderFeed();
+    });
+
+    document.getElementById("squintBlurSlider").addEventListener("input", updateLabFilters);
+    document.getElementById("labGrayscaleToggle").addEventListener("change", updateLabFilters);
+    document.getElementById("labSafeZoneToggle").addEventListener("change", e => {
+      document.getElementById("labSafeA").classList.toggle("visible", e.target.checked);
+      document.getElementById("labSafeB").classList.toggle("visible", e.target.checked);
+    });
+
+    document.getElementById("exportPollBtn").addEventListener("click", exportABPollCard);
+
+    // Studio swatches & controls
+    const swatchContainer = document.getElementById("studioSwatches");
+    BACKDROPS.forEach((b, i) => {
+      const btn = document.createElement("button");
+      btn.className = "swatch" + (i === 0 ? " active" : "");
+      btn.style.background = `linear-gradient(135deg, ${b.colors[0]}, ${b.colors[1]})`;
+      btn.title = b.name;
+      btn.setAttribute("aria-label", b.name);
+      btn.addEventListener("click", () => {
+        state.studioBackdropIdx = i;
+        swatchContainer.querySelectorAll(".swatch").forEach((s, idx) => s.classList.toggle("active", idx === i));
+        renderStudioCanvas();
+      });
+      swatchContainer.appendChild(btn);
+    });
+
+    document.getElementById("uploadStudioBtn").addEventListener("click", () => document.getElementById("studioFileInput").click());
+    document.getElementById("studioFileInput").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          state.studioImg = img;
+          renderStudioCanvas();
+          showToast("Screenshot loaded!");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("studioAspectSelect").addEventListener("change", e => { state.studioAspect = e.target.value; renderStudioCanvas(); });
+    document.getElementById("studioFrameSelect").addEventListener("change", e => { state.studioFrame = e.target.value; renderStudioCanvas(); });
+    document.getElementById("studioPaddingRange").addEventListener("input", e => {
+      state.studioPadding = e.target.value;
+      document.getElementById("studioPaddingVal").textContent = `${e.target.value}px`;
+      renderStudioCanvas();
+    });
+    document.getElementById("studioRadiusRange").addEventListener("input", e => {
+      state.studioRadius = e.target.value;
+      document.getElementById("studioRadiusVal").textContent = `${e.target.value}px`;
+      renderStudioCanvas();
+    });
+    document.getElementById("studioCaptionInput").addEventListener("input", e => { state.studioCaption = e.target.value; renderStudioCanvas(); });
+
+    document.getElementById("downloadStudioBtn").addEventListener("click", () => {
+      const canvas = document.getElementById("studioCanvas");
+      const link = document.createElement("a");
+      link.download = "thumblens-studio.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("Downloaded Studio PNG!");
+    });
+
+    // Pro Modal
+    const proModal = document.getElementById("proModal");
+    document.getElementById("openProBtn").addEventListener("click", () => proModal.classList.add("open"));
+    document.getElementById("closeProBtn").addEventListener("click", () => proModal.classList.remove("open"));
+    proModal.addEventListener("click", e => { if (e.target === proModal) proModal.classList.remove("open"); });
+
+    document.getElementById("activateLicenseBtn").addEventListener("click", () => {
+      const val = document.getElementById("licenseKeyInput").value.trim().toUpperCase();
+      const msg = document.getElementById("licenseMsg");
+      if (CONFIG.VALID_KEYS.includes(val)) {
+        state.isPro = true;
+        localStorage.setItem("thumblens_pro", "1");
+        updateProUI();
+        renderStudioCanvas();
+        proModal.classList.remove("open");
+        showToast("ThumbLens Pro Activated! Watermarks removed.");
+      } else {
+        msg.style.color = "var(--brand)";
+        msg.textContent = "Invalid license key. Check your Gumroad receipt email.";
+      }
+    });
+
+    initDefaults();
+  </script>
+</body>
+</html>
